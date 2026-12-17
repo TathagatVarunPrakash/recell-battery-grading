@@ -1,0 +1,119 @@
+{
+  "data": "synthetic (physics-informed generator, see src/recell/data.py)",
+  "n_batteries": 6000,
+  "n_train": 4800,
+  "n_test": 1200,
+  "seed": 42,
+  "models": {
+    "ridge": {
+      "cv_5fold_on_train": {
+        "mae_pct_points": 3.246,
+        "rmse_pct_points": 4.232,
+        "r2": 0.9016
+      },
+      "held_out_test": {
+        "mae_pct_points": 3.266,
+        "rmse_pct_points": 4.22,
+        "r2": 0.9082
+      }
+    },
+    "random_forest": {
+      "cv_5fold_on_train": {
+        "mae_pct_points": 2.874,
+        "rmse_pct_points": 3.759,
+        "r2": 0.9223
+      },
+      "held_out_test": {
+        "mae_pct_points": 2.761,
+        "rmse_pct_points": 3.621,
+        "r2": 0.9325
+      }
+    },
+    "hist_gradient_boosting": {
+      "cv_5fold_on_train": {
+        "mae_pct_points": 2.776,
+        "rmse_pct_points": 3.624,
+        "r2": 0.9278
+      },
+      "held_out_test": {
+        "mae_pct_points": 2.791,
+        "rmse_pct_points": 3.587,
+        "r2": 0.9337
+      }
+    }
+  },
+  "selected_model": "hist_gradient_boosting",
+  "interval": {
+    "target_coverage": 0.9,
+    "held_out_test_coverage": 0.9125,
+    "mean_width_pct_points": 11.37,
+    "conformal_widening_pct_points": 2.417,
+    "method": "10th/90th percentile HistGradientBoosting quantile regressors, widened by a conformalised-quantile correction from out-of-fold training residuals"
+  },
+  "permutation_importance": [
+    {
+      "feature": "dqdv_peak_shift_mv",
+      "mae_increase_pct_points": 3.26
+    },
+    {
+      "feature": "cell_imbalance_mv",
+      "mae_increase_pct_points": 1.489
+    },
+    {
+      "feature": "charge_curve_slope_change_pct",
+      "mae_increase_pct_points": 1.382
+    },
+    {
+      "feature": "internal_resistance_growth_pct",
+      "mae_increase_pct_points": 0.614
+    },
+    {
+      "feature": "depth_of_discharge",
+      "mae_increase_pct_points": 0.446
+    },
+    {
+      "feature": "self_discharge_pct_per_month",
+      "mae_increase_pct_points": 0.289
+    },
+    {
+      "feature": "mean_temp_c",
+      "mae_increase_pct_points": 0.198
+    },
+    {
+      "feature": "equivalent_full_cycles",
+      "mae_increase_pct_points": 0.186
+    },
+    {
+      "feature": "chemistry",
+      "mae_increase_pct_points": 0.113
+    },
+    {
+      "feature": "mean_soc",
+      "mae_increase_pct_points": 0.05
+    },
+    {
+      "feature": "max_temp_c",
+      "mae_increase_pct_points": 0.042
+    },
+    {
+      "feature": "avg_c_rate",
+      "mae_increase_pct_points": 0.037
+    },
+    {
+      "feature": "age_years",
+      "mae_increase_pct_points": 0.033
+    },
+    {
+      "feature": "nominal_capacity_kwh",
+      "mae_increase_pct_points": 0.018
+    },
+    {
+      "feature": "swelling_flag",
+      "mae_increase_pct_points": 0.01
+    },
+    {
+      "feature": "fast_charge_fraction",
+      "mae_increase_pct_points": -0.008
+    }
+  ]
+}

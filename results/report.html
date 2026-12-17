@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ReCell - retired EV battery grading report</title>
+<style>
+ body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+        margin: 2rem auto; max-width: 980px; padding: 0 1rem; color: #1c2733;
+        line-height: 1.5; }
+ table { border-collapse: collapse; width: 100%; margin: 1rem 0;
+          font-size: 0.92rem; }
+ th, td { border: 1px solid #d5dde6; padding: 0.45rem 0.6rem;
+           text-align: left; vertical-align: top; }
+ th { background: #eef3f8; }
+ .warn { background: #fdf3e3; border: 1px solid #e5c07b; padding: 0.8rem 1rem;
+          border-radius: 6px; }
+ img { max-width: 100%; margin: 0.6rem 0; }
+</style></head><body>
+<h1>ReCell - grading retired EV batteries for second life</h1>
+<p class="warn"><b>Synthetic data.</b> Every battery in this report was
+simulated by the physics-informed generator in <code>src/recell/data.py</code>.
+Metrics show the pipeline works and how the models compare; they are
+<b>not</b> accuracy claims on real batteries and this tool is not a safety
+certification.</p>
+
+<h2>Model comparison</h2>
+<p>6000 synthetic batteries, 4800 train /
+1200 held-out test, 5-fold CV on the training set.
+MAE/RMSE in SOH percentage points.</p>
+<table><tr><th>Model</th><th>CV MAE</th><th>CV R2</th><th>Test MAE</th>
+<th>Test RMSE</th><th>Test R2</th></tr><tr><td>ridge</td><td>3.246</td><td>0.9016</td><td>3.266</td><td>4.22</td><td>0.9082</td></tr><tr><td>random_forest</td><td>2.874</td><td>0.9223</td><td>2.761</td><td>3.621</td><td>0.9325</td></tr><tr><td>hist_gradient_boosting (selected)</td><td>2.776</td><td>0.9278</td><td>2.791</td><td>3.587</td><td>0.9337</td></tr></table>
+<p>90% prediction interval: held-out coverage
+<b>91.2%</b>, mean width
+11.37 percentage points.
+10th/90th percentile HistGradientBoosting quantile regressors, widened by a conformalised-quantile correction from out-of-fold training residuals.</p>
+<img src="predicted_vs_actual.png"
+     alt="Predicted vs true SOH">
+<img src="feature_importance.png"
+     alt="Permutation feature importance">
+<img src="soh_distribution.png"
+     alt="SOH distribution by chemistry">
+
+<h2>Demo fleet grades</h2>
+<ul><li><b>A</b>: solar / home storage (full second-life duty)</li><li><b>B</b>: low-load backup (UPS, lighting, telecom)</li><li><b>C</b>: limited use only, monitored, low C-rate</li><li><b>Recycle</b>: not suitable for second life</li></ul>
+<p>Safety overrides (swelling, high self-discharge, extreme resistance growth
+or cell imbalance) force <b>Recycle</b> regardless of predicted SOH. When the
+90% interval crosses a grade boundary the battery is flagged
+<b>send for lab test</b> instead of trusting the grade.</p>
+<img src="fleet_grades.png" alt="Demo fleet grades">
+<table><tr><th>Battery</th><th>Chemistry</th><th>Pred. SOH %</th>
+<th>90% interval</th><th>Grade</th><th>Remaining life</th>
+<th>Top factors (effect on SOH, points)</th><th>Flags</th></tr>
+<tr><td>SYN-00009</td><td>LFP</td><td>91.6</td><td>[85.3, 94.4]</td><td><b>A</b></td><td>3396 cycles (~13.6 yr)</td><td>depth_of_discharge (+2.5), equivalent_full_cycles (+0.8), avg_c_rate (+0.7)</td><td></td></tr><tr><td>SYN-00171</td><td>LFP</td><td>87.7</td><td>[83.4, 91.5]</td><td><b>A</b></td><td>2980 cycles (~11.9 yr)</td><td>depth_of_discharge (+1.5), dqdv_peak_shift_mv (+0.8), cell_imbalance_mv (+0.6)</td><td></td></tr><tr><td>SYN-00498</td><td>LFP</td><td>85.8</td><td>[78.7, 91.0]</td><td><b>A</b></td><td>2771 cycles (~11.1 yr)</td><td>cell_imbalance_mv (+2.6), mean_temp_c (-2.0), charge_curve_slope_change_pct (-1.6)</td><td>Send for lab test: prediction interval [78.7, 91.0]% crosses the 80% grade boundary</td></tr><tr><td>SYN-00068</td><td>LFP</td><td>82.4</td><td>[78.9, 87.9]</td><td><b>A</b></td><td>2412 cycles (~9.6 yr)</td><td>dqdv_peak_shift_mv (+1.5), internal_resistance_growth_pct (-1.1), mean_temp_c (-1.0)</td><td>Send for lab test: prediction interval [78.9, 87.9]% crosses the 80% grade boundary</td></tr><tr><td>SYN-00257</td><td>NMC</td><td>79.4</td><td>[69.4, 85.5]</td><td><b>Recycle</b></td><td>1368 cycles (~5.5 yr)</td><td>self_discharge_pct_per_month (+3.3), mean_soc (-1.8), dqdv_peak_shift_mv (-1.8)</td><td>SAFETY OVERRIDE: self-discharge 17.9%/month exceeds 8%/month limit</td></tr><tr><td>SYN-00281</td><td>NMC</td><td>77.2</td><td>[73.2, 84.9]</td><td><b>B</b></td><td>1214 cycles (~4.9 yr)</td><td>cell_imbalance_mv (-4.0), equivalent_full_cycles (-2.0), dqdv_peak_shift_mv (+1.6)</td><td>Send for lab test: prediction interval [73.2, 84.9]% crosses the 80% grade boundary</td></tr><tr><td>SYN-00399</td><td>NMC</td><td>76.2</td><td>[69.1, 81.9]</td><td><b>B</b></td><td>1142 cycles (~4.6 yr)</td><td>cell_imbalance_mv (+2.6), self_discharge_pct_per_month (+1.6), charge_curve_slope_change_pct (-1.5)</td><td>Send for lab test: prediction interval [69.1, 81.9]% crosses the 80% grade boundary</td></tr><tr><td>SYN-00206</td><td>NMC</td><td>75.8</td><td>[68.8, 80.7]</td><td><b>B</b></td><td>1113 cycles (~4.5 yr)</td><td>self_discharge_pct_per_month (+3.6), charge_curve_slope_change_pct (-2.3), cell_imbalance_mv (-1.3)</td><td>Send for lab test: prediction interval [68.8, 80.7]% crosses the 80% grade boundary</td></tr><tr><td>SYN-00181</td><td>LFP</td><td>74.2</td><td>[65.3, 79.3]</td><td><b>B</b></td><td>1522 cycles (~6.1 yr)</td><td>depth_of_discharge (-3.4), charge_curve_slope_change_pct (-3.3), self_discharge_pct_per_month (+3.0)</td><td>Send for lab test: prediction interval [65.3, 79.3]% crosses the 70% grade boundary</td></tr><tr><td>SYN-00385</td><td>NMC</td><td>60.4</td><td>[55.7, 71.5]</td><td><b>C</b></td><td>20 cycles (~0.1 yr)</td><td>cell_imbalance_mv (-6.6), dqdv_peak_shift_mv (-4.4), max_temp_c (-3.2)</td><td>Send for lab test: prediction interval [55.7, 71.5]% crosses the 70% grade boundary</td></tr><tr><td>SYN-00269</td><td>NMC</td><td>55.1</td><td>[52.7, 63.8]</td><td><b>Recycle</b></td><td>0 cycles (~0.0 yr)</td><td>dqdv_peak_shift_mv (-7.8), cell_imbalance_mv (-5.3), internal_resistance_growth_pct (-2.9)</td><td>SAFETY OVERRIDE: swelling detected; internal-resistance growth 225% exceeds 160% limit</td></tr><tr><td>SYN-00249</td><td>NMC</td><td>54.5</td><td>[50.2, 62.5]</td><td><b>Recycle</b></td><td>0 cycles (~0.0 yr)</td><td>dqdv_peak_shift_mv (-10.5), charge_curve_slope_change_pct (-6.3), cell_imbalance_mv (-5.5)</td><td>Send for lab test: prediction interval [50.2, 62.5]% crosses the 60% grade boundary</td></tr></table>
+<p>Remaining life assumes gentle stationary duty (~0.3C, 25 C, 70% depth of
+discharge, ~250 cycles/year) down to 60% SOH; see
+<code>src/recell/grading.py</code> for the exact method.</p>
+</body></html>

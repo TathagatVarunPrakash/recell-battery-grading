@@ -1,0 +1,1 @@
+{"age_years":7,"avg_c_rate":0.6,"cell_imbalance_mv":32,"charge_curve_slope_change_pct":-11,"chemistry":"LFP","depth_of_discharge":0.75,"dqdv_peak_shift_mv":38,"equivalent_full_cycles":1650,"fast_charge_fraction":0.2,"internal_resistance_growth_pct":58,"max_temp_c":52,"mean_soc":0.58,"mean_temp_c":31,"nominal_capacity_kwh":40,"self_discharge_pct_per_month":1.4,"swelling_flag":0}
